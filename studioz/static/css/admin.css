@@ -1,0 +1,48 @@
+:root{--bg:#000;--panel:#121212;--line:#2a2a2a;--text:#f2f2f2;--mute:#9a9a9a;--pink:#ff009d;--ok:#35d07f;--warn:#ffc233;--bad:#ff4d6d}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 "Inter",sans-serif}
+h1{font:800 26px "Barlow Condensed",sans-serif;letter-spacing:.5px;margin:0}
+h2{font:700 20px "Barlow Condensed",sans-serif;margin:0 0 12px}
+button{font:inherit;cursor:pointer;background:var(--pink);color:#fff;border:0;padding:9px 16px;font-weight:600;border-radius:4px}
+button:hover{filter:brightness(1.12)}button.ghost{background:none;border:1px solid var(--line);color:var(--text)}
+button.danger{background:none;border:1px solid var(--bad);color:var(--bad)}
+button:disabled{opacity:.5;cursor:not-allowed}
+:focus-visible{outline:2px solid var(--pink);outline-offset:2px}
+input,select,textarea{width:100%;background:#0b0b0b;color:var(--text);border:1px solid var(--line);padding:9px 10px;font:inherit;border-radius:4px}
+label{display:block;margin:12px 0 5px;color:var(--mute);font-size:13px}
+label.check{display:flex;gap:8px;align-items:center;color:var(--text)}label.check input{width:auto}
+.login{min-height:100vh;display:grid;place-items:center;padding:20px}
+.login form{width:min(360px,100%);background:var(--panel);border:1px solid var(--line);padding:28px}
+.login h1{font-size:34px;margin-bottom:16px}.login button{width:100%;margin-top:16px}.login a{display:block;margin-top:16px;color:var(--mute);text-decoration:none}
+.err{color:var(--bad);min-height:20px;margin:8px 0 0}
+.top{display:flex;align-items:center;gap:20px;padding:14px 24px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.top nav{display:flex;gap:4px}.top nav button{background:none;color:var(--mute);border-radius:0;border-bottom:2px solid transparent}
+.top nav button.on{color:var(--text);border-bottom-color:var(--pink)}
+.meta{margin-left:auto;color:var(--mute);font-size:12px}
+.wrap{max-width:1180px;margin:0 auto;padding:22px 24px 60px}
+.toast{background:#102a1b;border:1px solid var(--ok);color:var(--ok);padding:10px 14px;margin:0 0 14px}.toast.bad{background:#2a1017;border-color:var(--bad);color:var(--bad)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:20px}
+.stat{background:var(--panel);border:1px solid var(--line);padding:14px}.stat b{display:block;font:800 26px "Barlow Condensed",sans-serif}.stat span{color:var(--mute);font-size:12px}
+.stat.hl b{color:var(--pink)}
+.bar{display:flex;gap:10px;margin-bottom:14px;max-width:420px}
+.scroll{overflow-x:auto;border:1px solid var(--line)}
+table{width:100%;border-collapse:collapse;min-width:720px}
+th,td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--line);vertical-align:middle}
+th{background:var(--panel);color:var(--mute);font-weight:600;font-size:12px}
+tbody tr.click{cursor:pointer}tbody tr.click:hover{background:#171717}
+td.num,th.num{text-align:right}
+.pill{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:700;background:#2a2a2a}
+.pill.pagado,.pill.entregado,.pill.enviado,.pill.en_produccion{background:#10341f;color:var(--ok)}
+.pill.por_cotizar,.pill.pendiente_pago{background:#3a2e0c;color:var(--warn)}
+.pill.pago_fallido,.pill.cancelado{background:#3a1019;color:var(--bad)}
+.hint{color:var(--mute);font-size:12px}
+.card{background:var(--panel);border:1px solid var(--line);padding:22px}.narrow{max-width:420px}.card button{margin-top:16px}
+dialog{background:var(--panel);color:var(--text);border:1px solid var(--line);padding:0;width:min(720px,94vw);max-height:92vh}
+dialog::backdrop{background:rgba(0,0,0,.75)}
+.dlg-body{padding:24px;overflow:auto;max-height:90vh;display:block}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.row{display:flex;gap:10px;margin-top:16px}
+.box{background:#0b0b0b;border:1px solid var(--line);padding:12px 14px;margin:10px 0}
+.box h3{margin:0 0 6px;font-size:13px;color:var(--mute);font-weight:600}
+.item{border-bottom:1px solid var(--line);padding:10px 0}.item:last-child{border:0}
+.item a{color:var(--pink)}.item .two{margin-top:8px}
+@media(max-width:600px){.two{grid-template-columns:1fr}.top{padding:12px 14px}.wrap{padding:16px 14px 50px}}

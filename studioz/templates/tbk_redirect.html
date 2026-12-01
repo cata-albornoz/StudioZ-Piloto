@@ -1,0 +1,6 @@
+<!doctype html><html lang="es"><head><meta charset="UTF-8"><title>Redirigiendo a Webpay...</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}"></head>
+<body onload="document.getElementById('f').submit()">
+<div class="result-card"><p>Te estamos llevando a Webpay para completar el pago...</p>
+<form id="f" method="POST" action="{{ url }}"><input type="hidden" name="token_ws" value="{{ token }}">
+<noscript><button class="pink-button" type="submit">Continuar a Webpay</button></noscript></form></div></body></html>

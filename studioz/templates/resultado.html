@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="es"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tu pedido {{ p.numero }} - Studio Z</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head><body>
+<header class="masthead"><img src="/static/img/banner.png" alt="Studio Z"></header>
+<div class="result-card">
+  {% set e = p.estado %}
+  <h1 style="font-size:24px;margin:0 0 6px">
+    {% if e in ['pagado','en_produccion','enviado','entregado'] %}¡Gracias por tu compra!
+    {% elif e == 'por_cotizar' %}Recibimos tu solicitud
+    {% elif e == 'pago_fallido' %}El pago no se completó
+    {% else %}Tu pedido está casi listo{% endif %}
+  </h1>
+  <p style="margin:0 0 12px">Pedido <strong>{{ p.numero }}</strong> · <span class="estado-pill {{ e }}">{{ estados[e] }}</span></p>
+  {% if mensaje %}<p class="notice error">{{ mensaje }}</p>{% endif %}
+  {% if e in ['pagado','en_produccion','enviado','entregado'] %}
+    <p>Te enviamos el comprobante a <strong>{{ p.cliente.email }}</strong>. Ya recibimos tu pedido y tus archivos.</p>
+  {% elif e == 'por_cotizar' %}
+    <p>Revisaremos tu pedido y te escribiremos a <strong>{{ p.cliente.email }}</strong> con el valor final y un link para pagar.</p>
+  {% elif e in ['pendiente_pago','pago_fallido'] %}
+    <p>{% if e == 'pago_fallido' %}Puedes intentarlo de nuevo con el mismo u otro medio de pago.{% else %}Aún no registramos tu pago. Elige cómo quieres pagar:{% endif %}</p>
+    <div class="actions no-print">
+      <a class="pink-button link" href="{{ url_for('pagar_pedido', oid=p.id, metodo='mercadopago', t=p.token) }}">Pagar con Mercado Pago</a>
+      <a class="pink-button link" href="{{ url_for('pagar_pedido', oid=p.id, metodo='transbank', t=p.token) }}">Pagar con Webpay</a>
+    </div>
+  {% endif %}
+  {% set titulo = 'Comprobante de compra' %}{% set link = '' %}
+  {% include '_boleta.html' %}
+  <div class="actions no-print">
+    <button class="pink-button" onclick="window.print()">Imprimir / guardar PDF</button>
+    <a class="dark-button" href="/">Volver a la tienda</a>
+  </div>
+</div>
+{% if e in ['pagado','en_produccion','enviado','entregado','por_cotizar'] %}
+<script>try{localStorage.removeItem('studioz_carrito')}catch(_){}</script>
+{% endif %}
+</body></html>

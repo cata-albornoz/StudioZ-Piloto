@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="es"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex,nofollow">
+<title>Black Studio Z</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+</head><body>
+{% if not logueado %}
+<main class="login">
+  <form id="login-form" autocomplete="off">
+    <h1>Black Studio Z</h1>
+    {% if not configurado %}<p class="err">Falta definir <code>ADMIN_PASSWORD</code> en el archivo .env</p>{% endif %}
+    <label for="clave">Clave de acceso</label>
+    <input id="clave" type="password" required {% if not configurado %}disabled{% endif %}>
+    <button type="submit" {% if not configurado %}disabled{% endif %}>Entrar</button>
+    <p id="login-msg" class="err" role="alert"></p>
+    <a href="/">← Volver a la tienda</a>
+  </form>
+</main>
+{% else %}
+<header class="top">
+  <h1>Black Studio Z</h1>
+  <nav id="tabs" aria-label="Secciones">
+    <button data-tab="pedidos" class="on">Pedidos</button>
+    <button data-tab="productos">Productos</button>
+    <button data-tab="ajustes">Ajustes</button>
+  </nav>
+  <span class="meta">Base de datos: <b>{{ 'Firebase' if almacenamiento == 'firebase' else 'Local (carpeta data/)' }}</b></span>
+  <button id="logout" class="ghost">Salir</button>
+</header>
+<main class="wrap">
+  <p id="msg" class="toast" role="status" hidden></p>
+
+  <section id="tab-pedidos">
+    <div id="stats" class="stats"></div>
+    <div class="bar">
+      <select id="f-estado" aria-label="Filtrar por estado"><option value="">Todos los estados</option>
+        {% for k, v in estados.items() %}<option value="{{ k }}">{{ v }}</option>{% endfor %}</select>
+      <button id="reload" class="ghost">Actualizar</button>
+    </div>
+    <div class="scroll"><table id="t-pedidos"><thead><tr><th>N°</th><th>Fecha</th><th>Cliente</th><th>Envío</th><th>Total</th><th>Pago</th><th>Estado</th></tr></thead><tbody></tbody></table></div>
+  </section>
+
+  <section id="tab-productos" hidden>
+    <div class="bar"><button id="nuevo-prod">+ Agregar producto a la venta</button></div>
+    <div class="scroll"><table id="t-prod"><thead><tr><th>Producto</th><th>Categoría</th><th>Costo c/u</th><th>Ganancia c/u</th><th>Precio c/u</th><th>Envío</th><th>Venta</th><th></th></tr></thead><tbody></tbody></table></div>
+    <p class="hint">Precio de venta unitario = costo + ganancia (IVA incluido). Cada material multiplica ese precio.</p>
+  </section>
+
+  <section id="tab-ajustes" hidden>
+    <form id="form-cfg" class="card narrow">
+      <h2>Costo de envío al cliente</h2>
+      {% for k, v in transportistas.items() %}
+      <label for="envio_{{ k }}">{{ v }} ({{ 'productos impresos' if k == 'correos' else 'poleras / textil' }})</label>
+      <input id="envio_{{ k }}" type="number" min="0" step="1" required>
+      {% endfor %}
+      <button type="submit">Guardar</button>
+    </form>
+  </section>
+</main>
+
+<dialog id="dlg-pedido"><div class="dlg-body" id="pedido-body"></div></dialog>
+
+<dialog id="dlg-prod"><form id="form-prod" class="dlg-body">
+  <h2 id="prod-titulo">Producto</h2>
+  <label for="p-nombre">Nombre</label><input id="p-nombre" required>
+  <label for="p-categoria">Categoría (aparece en el menú de la tienda)</label><input id="p-categoria" required placeholder="Stickers, Tarjetas, Estampados...">
+  <label for="p-imagen">Imagen (ruta)</label><input id="p-imagen" placeholder="/static/img/stickers.png">
+  <label for="p-tamanos">Tamaños (uno por línea)</label><textarea id="p-tamanos" rows="3" required></textarea>
+  <label for="p-cantidades">Cantidades disponibles (separadas por coma)</label><input id="p-cantidades" required placeholder="20, 40, 50, 100">
+  <label for="p-materiales">Materiales (uno por línea: nombre = multiplicador)</label><textarea id="p-materiales" rows="3" required placeholder="Papel normal = 1&#10;Papel extra fuerte = 1.25"></textarea>
+  <div class="two">
+    <div><label for="p-costo">Costo unitario ($)</label><input id="p-costo" type="number" min="0" step="any" required></div>
+    <div><label for="p-ganancia">Ganancia unitaria ($)</label><input id="p-ganancia" type="number" min="0" step="any" required></div>
+  </div>
+  <p id="p-precio" class="hint"></p>
+  <label for="p-envio">Medio de envío</label>
+  <select id="p-envio">{% for k, v in transportistas.items() %}<option value="{{ k }}">{{ v }}</option>{% endfor %}</select>
+  <label class="check"><input id="p-activo" type="checkbox" checked> A la venta (visible en la tienda)</label>
+  <p id="p-error" class="err" role="alert"></p>
+  <div class="row"><button type="submit">Guardar</button><button type="button" class="ghost" id="cancel-prod">Cancelar</button></div>
+</form></dialog>
+<script>window.ESTADOS = {{ estados|tojson }};</script>
+<script src="{{ url_for('static', filename='js/admin.js') }}"></script>
+{% endif %}
+{% if not logueado %}<script src="{{ url_for('static', filename='js/admin.js') }}"></script>{% endif %}
+</body></html>

@@ -1,0 +1,59 @@
+{# Comprobante de compra: usa estilos en línea para verse bien en correos y en pantalla #}
+<div style="font-family:Arial,Helvetica,sans-serif;max-width:640px;margin:0 auto;color:#161616;font-size:14px;line-height:1.5">
+  <div style="background:#ff009d;color:#fff;padding:18px 22px">
+    <div style="font-size:22px;font-weight:bold">Studio Z</div>
+    <div style="font-size:15px;margin-top:4px">{{ titulo }}</div>
+  </div>
+  <div style="border:1px solid #ddd;border-top:0;padding:20px 22px">
+    <table style="width:100%;border-collapse:collapse;margin-bottom:14px">
+      <tr><td><strong>Comprobante N°</strong> {{ p.numero }}</td><td style="text-align:right">{{ p.creado|fecha }}</td></tr>
+      <tr><td><strong>Estado:</strong> {{ estados[p.estado] }}</td>
+          <td style="text-align:right"><strong>Pago:</strong>
+            {% if p.pago.metodo == 'mercadopago' %}Mercado Pago{% elif p.pago.metodo == 'transbank' %}Webpay (Transbank){% elif p.pago.metodo == 'cotizacion' %}Por cotizar{% else %}Pendiente{% endif %}
+            {% if p.pago.detalle and p.pago.detalle.autorizacion %}· Aut. {{ p.pago.detalle.autorizacion }}{% endif %}
+            {% if p.pago.detalle and p.pago.detalle.payment_id %}· ID {{ p.pago.detalle.payment_id }}{% endif %}</td></tr>
+    </table>
+
+    <div style="background:#f4f4f4;padding:12px 14px;margin-bottom:14px">
+      <strong>Cliente</strong><br>
+      {{ p.cliente.nombre }}{% if p.cliente.rut %} · RUT {{ p.cliente.rut }}{% endif %}<br>
+      {{ p.cliente.email }} · {{ p.cliente.telefono }}
+    </div>
+
+    {% if p.despacho.requiere %}
+    <div style="background:#f4f4f4;padding:12px 14px;margin-bottom:14px">
+      <strong>Despacho</strong><br>
+      {{ p.despacho.direccion }}, {{ p.despacho.comuna }}, {{ p.despacho.region }}<br>
+      {% for t in p.despacho.transportistas %}{{ t.nombre }} ({{ t.costo|clp }}){% if not loop.last %} · {% endif %}{% endfor %}
+      {% if p.despacho.observaciones %}<br><em>{{ p.despacho.observaciones }}</em>{% endif %}
+      {% if p.despacho.seguimiento %}<br><strong>N° de seguimiento:</strong> {{ p.despacho.seguimiento }}{% endif %}
+    </div>
+    {% endif %}
+
+    <table style="width:100%;border-collapse:collapse;margin-bottom:10px">
+      <tr style="background:#161616;color:#fff"><th style="text-align:left;padding:7px 8px">Detalle</th><th style="text-align:right;padding:7px 8px">Valor</th></tr>
+      {% for it in p['items'] %}
+      <tr style="border-bottom:1px solid #ddd">
+        <td style="padding:8px">
+          <strong>{{ it.titulo }}</strong>{% if it.lotes > 1 %} (x{{ it.lotes }}){% endif %}<br>
+          <span style="color:#555;font-size:13px">{{ it.detalles|join(' · ') }}</span>
+          {% if it.archivos %}<br><span style="color:#555;font-size:12px">Archivos recibidos: {% for a in it.archivos %}{{ a.nombre }}{% if not loop.last %}, {% endif %}{% endfor %}</span>{% endif %}
+          {% if it.notas %}<br><span style="color:#555;font-size:12px">Indicaciones: {{ it.notas }}</span>{% endif %}
+        </td>
+        <td style="padding:8px;text-align:right;white-space:nowrap">{% if it.por_cotizar %}Por cotizar{% else %}{{ it.subtotal|clp }}{% endif %}</td>
+      </tr>
+      {% endfor %}
+    </table>
+
+    <table style="width:100%;border-collapse:collapse">
+      <tr><td style="padding:3px 8px;text-align:right">Subtotal productos</td><td style="padding:3px 8px;text-align:right;width:110px">{{ p.subtotal|clp }}</td></tr>
+      <tr><td style="padding:3px 8px;text-align:right">Envío</td><td style="padding:3px 8px;text-align:right">{{ p.envio_costo|clp }}</td></tr>
+      <tr><td style="padding:3px 8px;text-align:right;color:#666">Neto</td><td style="padding:3px 8px;text-align:right;color:#666">{{ p.neto|clp }}</td></tr>
+      <tr><td style="padding:3px 8px;text-align:right;color:#666">IVA 19%</td><td style="padding:3px 8px;text-align:right;color:#666">{{ p.iva|clp }}</td></tr>
+      <tr><td style="padding:8px;text-align:right;font-size:17px;border-top:2px solid #161616"><strong>Total</strong></td><td style="padding:8px;text-align:right;font-size:17px;border-top:2px solid #161616"><strong>{{ p.total|clp }}</strong></td></tr>
+    </table>
+
+    {% if link %}<p style="margin:18px 0 6px"><a href="{{ link }}" style="color:#ff009d;font-weight:bold">Ver el estado de tu pedido</a></p>{% endif %}
+    <p style="font-size:11px;color:#777;margin:14px 0 0">Comprobante informativo de Studio Z. No reemplaza una boleta o factura electrónica del SII.</p>
+  </div>
+</div>

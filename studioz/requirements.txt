@@ -1,0 +1,6 @@
+flask>=3.0
+python-dotenv>=1.0
+mercadopago>=2.2
+transbank-sdk>=6.0
+firebase-admin>=6.5
+gunicorn>=22.0
